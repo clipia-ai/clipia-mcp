@@ -19,7 +19,7 @@
       "sizes": ["any"]
     }
   ],
-  "version": "1.0.31",
+  "version": "1.0.32",
   "remotes": [
     {
       "type": "streamable-http",
