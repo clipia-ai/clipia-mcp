@@ -199,18 +199,22 @@ An OAuth sign-in (claude.ai, ChatGPT and other clients with a consent screen) st
 
 ## Tools
 
-With an API key the server gives the agent 12 core tools plus `chat`, `generate_scenario`, `compose_video`, `generate_presentation` and `edit_presentation`, which appear when the matching product capabilities are enabled. As of 2026-12-21, production exposes **17 agent tools**. claude.ai gets the same set as an API key. The ChatGPT plugin covers images and video with six tools: `generate_image`, `generate_video`, `wait_generation`, `get_generation`, `list_models` and `get_model`; where enabled, it also gets `get_balance` and the avatar tools. Seven app-only helpers drive the result, rerun and composition cards and never enter the agent's context. The `tools/list` response is authoritative for your connection.
+With an API key the server gives the agent 16 core tools plus `chat`, `generate_scenario`, `compose_video`, `generate_presentation` and `edit_presentation`, which appear when the matching product capabilities are enabled. As of 2026-12-21, production exposes **21 agent tools**. claude.ai gets the same set as an API key. The ChatGPT plugin covers images and video with six tools: `generate_image`, `generate_video`, `wait_generation`, `get_generation`, `list_models` and `get_model`; where enabled, it also gets `get_balance` and the avatar tools. Seven app-only helpers drive the result, rerun and composition cards and never enter the agent's context. The `tools/list` response is authoritative for your connection.
 
 | Tool                    | What it does                                                                                                                                                                                                                     |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `generate_image`        | Generate image(s) from a text prompt, optionally with reference images (editing / image-to-image). Waits briefly and usually returns the finished image inline (URL + small preview). Cost in credits is returned.               |
 | `generate_video`        | Start a video generation from a text prompt (text-to-video) or from a start image (image-to-video, pass `image_url`). Returns `request_id` and cost in credits immediately — renders take 1–10 min, poll with `wait_generation`. |
-| `create_avatar`         | Create an avatar: a recurring character from the Avatars section, made from 1–4 photos of one person after the user confirms consent and age 18+. Paid in credits at the section price.                                          |
+| `create_avatar`         | Create an avatar, a recurring character of the Avatars section, from 1–4 photos of one person (after consent and age 18+ are confirmed) or a description of a fictional adult. Paid in credits at the section price.             |
 | `list_avatars`          | List your avatars with their status. Pass a ready one in `avatar_ids` of `generate_image` / `generate_video` to keep the face without uploading photos again.                                                                    |
+| `get_avatar`            | Get one avatar: status, voice, portrait and character sheet, its images and videos (paged), running operations. `include_options` adds the Avatars section catalog with credit prices.                                           |
+| `manage_avatar`         | Rename an avatar, set its voice, select its portrait, delete it (only after the user confirms, with `confirm_name`), or add and remove items in My items. Spends no credits.                                                     |
+| `avatar_generate`       | Make new works with a ready avatar, as in the Avatars section: a photoshoot, photo, look, video, talking avatar, motion repeat, portrait or character sheet. Paid in credits at the section price.                               |
 | `generate_audio`        | Generate speech from text with a selected voice and language. Returns an audio file when complete (mp3 or wav, depending on the model).                                                                                          |
 | `generate_music`        | Generate background music or a soundtrack from a description of mood, genre and tempo, or a song with your own lyrics.                                                                                                           |
 | `wait_generation`       | Wait for a generation to finish (long-poll up to `wait_seconds`, then returns current status). Call repeatedly until `COMPLETED`, `FAILED` or `CANCELED`. Returns output URLs (and an inline preview) when done.                 |
 | `get_generation`        | Get the current status/result of a generation without waiting. When `COMPLETED`, `output.images[].url` is the inline webp preview and `output.images[].original_url` is the full-quality PNG/JPG.                                |
+| `list_generations`      | List the account's generations, newest first, with status, model, the start of the prompt and result links. Filter by `type` and `status`; page with `cursor`.                                                                   |
 | `list_models`           | List AI models with type (text/image/video/audio), capabilities and pricing in credits (per-1K rates for text models, base price for others). Filter by `type` / `search`; page with `offset` while `truncated` is true.         |
 | `get_model`             | Get model details and pricing: `input_schema` for generation models; context limits and per-1K input/output rates for text models.                                                                                               |
 | `get_balance`           | Get the credit balance of the connected Clipia account and 30-day usage.                                                                                                                                                         |
@@ -237,6 +241,8 @@ Parameters and limits of every tool: [MCP tools](https://clipia.ai/en/docs/mcp/t
 
 **Parameters the model does not know.** `generate_image`, `generate_video`, `generate_audio` and `generate_music` reject a call before the generation starts when `input` or a top-level argument carries a misspelled name, or a parameter the chosen model is known not to apply (for example `seed` on a model that does not declare it). The `invalid_request` error names the rejected parameters and lists the ones the model declares — check them with `get_model` and retry. Nothing is generated or reserved for a rejected call.
 
+**Spending limit and price first.** With an API key and in the approved claude.ai app, the paid tools `generate_image`, `generate_video`, `generate_audio`, `generate_music`, `compose_video`, `create_avatar` and `avatar_generate` accept `max_credits` — the call is refused with `cost_exceeds_limit` when the price is higher — and `dry_run: true`, which returns the estimated cost in credits and starts nothing. Details: [MCP tools](https://clipia.ai/en/docs/mcp/tools#max-credits).
+
 **Limits.** 120 requests per minute per API key and 600 across all of the account's keys; an OAuth connection gets 60 requests per minute. Above that the server returns `429` with a `Retry-After` header.
 
 ---
@@ -249,7 +255,7 @@ Parameters and limits of every tool: [MCP tools](https://clipia.ai/en/docs/mcp/t
 - **Live preview in the chat (MCP Apps)** — in claude.ai and ChatGPT every generation renders an interactive card with live progress, the finished media and an "Original" button. In Claude Code the preview lands inline in the terminal for vision-based iteration.
 - **3500+ prompt templates** — `search_templates` gives the agent curated, ready-to-use prompts (hybrid search, RU/EN), each with a recommended model.
 - **Cost in every response** — every generation returns its exact cost in credits, and `get_balance` shows the remaining balance. No separate MCP markup.
-- **Compact tool surface** — 12 core tools with tight schemas keep the agent's context window light; enabled capabilities add only the tools they need.
+- **Compact tool surface** — 16 core tools with tight schemas keep the agent's context window light; enabled capabilities add only the tools they need.
 
 ---
 
