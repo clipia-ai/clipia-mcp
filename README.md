@@ -1,6 +1,6 @@
 # Clipia MCP
 
-**Create AI images, video, speech, music and presentations inside Claude, ChatGPT, Cursor and other agents — 60+ image and video models in one MCP endpoint.**
+**Create AI images, video, speech, music and presentations inside Claude, ChatGPT, Grok Bot, Cursor and other agents — 60+ image and video models in one MCP endpoint.**
 
 [![npm clipia-ai](https://img.shields.io/npm/v/clipia-ai?label=npm%20clipia-ai&logo=npm)](https://www.npmjs.com/package/clipia-ai)
 [![PyPI clipia](https://img.shields.io/pypi/v/clipia?label=PyPI%20clipia&logo=pypi&logoColor=white)](https://pypi.org/project/clipia/)
@@ -39,7 +39,7 @@ Check it with `claude mcp list`, then ask in the chat: _"Generate an image of a 
 
 The endpoint is the same everywhere: `https://mcp.clipia.ai/mcp`. There are two ways to sign in:
 
-- **OAuth — your Clipia account, no key.** claude.ai and ChatGPT connect this way. Claude Code, Cursor and other clients that support OAuth sign-in for MCP can too: add the server URL without an `Authorization` header and sign in to Clipia when the client asks.
+- **OAuth — your Clipia account, no key.** claude.ai, ChatGPT and Grok Bot connect this way. Claude Code, Grok Build (Cursor) and other clients that support OAuth sign-in for MCP can too: add the server URL without an `Authorization` header and sign in to Clipia when the client asks.
 - **API key** from the [Developer Console](https://clipia.ai/en/developer) in the `Authorization: Bearer clipia_...` header (`Authorization: Key <key>` and `X-Api-Key: <key>` work too). Use it for headless runs, CI and clients without OAuth.
 
 Ready-to-paste configs live in [`examples/`](./examples).
@@ -49,7 +49,8 @@ Ready-to-paste configs live in [`examples/`](./examples).
 | **Claude Code**                    | `claude mcp add --transport http clipia …` (see Quick start)            | API key or OAuth       |
 | **claude.ai** (web/desktop/mobile) | Settings → Connectors → Add custom connector                            | OAuth                  |
 | **ChatGPT**                        | Plugins page `chatgpt.com/plugins` → "+" → Add custom MCP server        | OAuth                  |
-| **Cursor**                         | `~/.cursor/mcp.json` (or project `.cursor/mcp.json`)                    | API key or OAuth       |
+| **Grok Bot**                       | Connect apps → Clipia, or Add a custom connector → Remote HTTPS         | OAuth                  |
+| **Grok Build** (Cursor)            | Clipia plugin, or `~/.cursor/mcp.json` (project `.cursor/mcp.json`)     | OAuth or API key       |
 | **VS Code**                        | `.vscode/mcp.json` (`servers` + `inputs`)                               | API key                |
 | **Windsurf**                       | `~/.codeium/windsurf/mcp_config.json` (`serverUrl`)                     | API key                |
 | **Codex CLI**                      | `~/.codex/config.toml` (`bearer_token_env_var`)                         | API key (env)          |
@@ -93,9 +94,29 @@ In ChatGPT the plugin creates images and video. Before a video or several image 
 
 Whether you can add custom MCP servers depends on your ChatGPT account and workspace policies. Without the plugins page, the earlier path applies: **Settings → Apps & Connectors → Advanced settings → Developer mode**, then **Apps & Connectors → Create**. Menu names vary between ChatGPT versions.
 
-### Cursor
+### Grok Bot
 
-Add the server to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project), then restart Cursor — the Clipia tools show up in Agent mode. Cursor substitutes the key from an environment variable through `${env:…}`:
+Grok Bot connects with your Clipia account over OAuth; no key is needed, and results appear in the chat as interactive Clipia cards with live progress.
+
+1. Open **Connect apps** in the sidebar and add **Clipia**. If Clipia is not in the catalog yet, choose **Add a custom connector**, type **Remote HTTPS**, and enter the server URL `https://mcp.clipia.ai/mcp`. Leave the headers and OAuth Client ID empty.
+2. Click **Authorize** and sign in to your Clipia account. Finish the sign-in within about 10 minutes, or start again from the card.
+3. Ask the Bot for an image or a video. You can also just write "Add the Clipia app" in a chat.
+
+Credits are charged to the connected Clipia account. Revoke access in the [Developer Console](https://clipia.ai/en/developer) under "Connected apps".
+
+### Grok Build (Cursor)
+
+Install the **Clipia** plugin from the marketplace, or add the server to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project) with only the URL, then sign in to your Clipia account when Grok Build asks:
+
+```json
+{
+  "mcpServers": {
+    "clipia": { "url": "https://mcp.clipia.ai/mcp" }
+  }
+}
+```
+
+For headless runs and CI use an API key instead. Grok Build substitutes it from an environment variable through `${env:…}`, and the Clipia tools show up in Agent mode:
 
 ```json
 {
@@ -108,7 +129,7 @@ Add the server to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project),
 }
 ```
 
-Without a key, leave only `"url"` (this is what the **Add to Cursor** button on [clipia.ai/mcp](https://clipia.ai/mcp) installs) and sign in to your Clipia account when Cursor asks.
+The **Add to Cursor** button on [clipia.ai/mcp](https://clipia.ai/mcp) installs the URL-only config.
 
 ### VS Code
 
@@ -193,13 +214,13 @@ Cline can also install this server itself — see [`llms-install.md`](./llms-ins
 
 ### OAuth sign-in: validity and revocation
 
-An OAuth sign-in (claude.ai, ChatGPT and other clients with a consent screen) stays valid for 180 days from the moment you click "Allow"; after that the client asks you to sign in to Clipia and confirm access again. Revoke access earlier in the [Developer Console](https://clipia.ai/en/developer), "Connected apps" tab — the app loses access at once. Changing your password in the settings pauses these connections until your next sign-in to Clipia; resetting it through the email link revokes them.
+An OAuth sign-in (claude.ai, ChatGPT, Grok Bot and other clients with a consent screen) stays valid for 180 days from the moment you click "Allow"; after that the client asks you to sign in to Clipia and confirm access again. Revoke access earlier in the [Developer Console](https://clipia.ai/en/developer), "Connected apps" tab — the app loses access at once. Changing your password in the settings pauses these connections until your next sign-in to Clipia; resetting it through the email link revokes them.
 
 ---
 
 ## Tools
 
-With an API key the server gives the agent 16 core tools plus `chat`, `generate_scenario`, `compose_video`, `generate_presentation` and `edit_presentation`, which appear when the matching product capabilities are enabled. As of 2026-12-21, production exposes **21 agent tools**. claude.ai gets the same set as an API key. The ChatGPT plugin covers images and video with six tools: `generate_image`, `generate_video`, `wait_generation`, `get_generation`, `list_models` and `get_model`; where enabled, it also gets `get_balance` and the avatar tools. Seven app-only helpers drive the result, rerun and composition cards and never enter the agent's context. The `tools/list` response is authoritative for your connection.
+With an API key the server gives the agent 16 core tools plus `chat`, `generate_scenario`, `compose_video`, `generate_presentation` and `edit_presentation`, which appear when the matching product capabilities are enabled. As of 2026-12-21, production exposes **21 agent tools**. claude.ai and Grok Bot get the same set as an API key. The ChatGPT plugin covers images and video with six tools: `generate_image`, `generate_video`, `wait_generation`, `get_generation`, `list_models` and `get_model`; where enabled, it also gets `get_balance` and the avatar tools. Seven app-only helpers drive the result, rerun and composition cards and never enter the agent's context. The `tools/list` response is authoritative for your connection.
 
 | Tool                    | What it does                                                                                                                                                                                                                     |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -309,7 +330,7 @@ Generation with a live key or over OAuth works while the account has an active s
 
 ## 🇷🇺 Для России и СНГ
 
-Clipia — AI-платформа для генерации изображений, видео, речи, музыки и презентаций, а также текстовых AI-чатов и сборки готовых роликов. Для пользователей из России и СНГ доступны **оплата картой РФ, СБП и МИР, без VPN**. Больше 60 западных и китайских моделей фото и видео (Veo 3.1, Kling, Seedance, Nano Banana, FLUX, Midjourney) работают через один MCP-эндпоинт прямо из Claude, ChatGPT и Cursor.
+Clipia — AI-платформа для генерации изображений, видео, речи, музыки и презентаций, а также текстовых AI-чатов и сборки готовых роликов. Для пользователей из России и СНГ доступны **оплата картой РФ, СБП и МИР, без VPN**. Больше 60 западных и китайских моделей фото и видео (Veo 3.1, Kling, Seedance, Nano Banana, FLUX, Midjourney) работают через один MCP-эндпоинт прямо из Claude, ChatGPT, Grok Bot и Cursor.
 
 Подключение в одну команду (ключ — в [консоли разработчика](https://clipia.ai/ru/developer)):
 
@@ -318,7 +339,7 @@ claude mcp add --transport http clipia https://mcp.clipia.ai/mcp \
   --header "Authorization: Bearer $CLIPIA_KEY"
 ```
 
-Без ключа: claude.ai и ChatGPT подключаются входом в аккаунт Clipia (OAuth), а в Claude Code, Cursor и других клиентах с входом по OAuth можно добавить сервер без заголовка `Authorization` и войти в Clipia, когда клиент попросит. Ключи `clipia_test_*` — песочница без списания кредитов для отладки. Биллинг в кредитах, стоимость каждой генерации возвращается в ответе. Подробная инструкция: [clipia.ai/ru/docs/mcp](https://clipia.ai/ru/docs/mcp), тарифы: [clipia.ai/tariffs](https://clipia.ai/tariffs).
+Без ключа: claude.ai, ChatGPT и Grok Bot подключаются входом в аккаунт Clipia (OAuth), а в Claude Code, Grok Build (Cursor) и других клиентах с входом по OAuth можно добавить сервер без заголовка `Authorization` и войти в Clipia, когда клиент попросит. Ключи `clipia_test_*` — песочница без списания кредитов для отладки. Биллинг в кредитах, стоимость каждой генерации возвращается в ответе. Подробная инструкция: [clipia.ai/ru/docs/mcp](https://clipia.ai/ru/docs/mcp), тарифы: [clipia.ai/tariffs](https://clipia.ai/tariffs).
 
 ---
 
