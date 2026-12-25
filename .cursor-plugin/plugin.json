@@ -1,6 +1,6 @@
 {
   "name": "clipia-mcp",
-  "version": "1.0.36",
+  "version": "1.0.37",
   "description": "Create AI images, video, speech, music and presentations in Grok Bot, Grok Build and Cursor through Clipia's hosted MCP server. Sign in with your Clipia account; results appear as interactive cards.",
   "author": {
     "name": "Clipia",
