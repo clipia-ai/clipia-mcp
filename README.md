@@ -322,7 +322,9 @@ docker run --rm -i \
 
 Billing is in **credits** from your connected Clipia account — the same balance as the website, with no separate MCP markup. `list_models` and `get_model` show a model's reference price, every generation returns the credits it actually cost, and `get_balance` shows what's left. Credits are reserved when a job starts and charged once the result is ready; a failed generation returns the reservation. Different models cost different credits depending on resolution, duration and quality.
 
-Generation with a live key or over OAuth works while the account has an active subscription on clipia.ai: without one the tool returns a refusal, even if the balance has credits. Plans: [clipia.ai/tariffs](https://clipia.ai/tariffs).
+Generation over OAuth works while the account has an active subscription on clipia.ai: without one the tool returns a refusal, even if the balance has credits. Plans: [clipia.ai/tariffs](https://clipia.ai/tariffs).
+
+A `clipia_live_*` key works without a subscription too. With an active subscription it spends the account credits, then the **API balance**; without one, only the API balance. The API balance never expires, is spent only by calls with a live key, and is topped up in the developer console: [clipia.ai/en/developer/billing](https://clipia.ai/en/developer/billing).
 
 `clipia_test_*` sandbox keys return test results with **no credit charge** and work without payment — use them to develop and test without spending.
 

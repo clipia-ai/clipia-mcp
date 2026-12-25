@@ -75,7 +75,7 @@ With a `clipia_test_*` key, run a no-cost test:
 - Call `generate_image` with `{ "prompt": "a red panda coding at night" }`.
 - The sandbox returns an instant test `COMPLETED` result with no credit charge.
 
-Over OAuth or with a live key the same call performs a real generation: it spends the account's credits, works only while the account has an active subscription on clipia.ai, and the response includes the exact cost in credits. Ask the user before running one; `list_models` above is enough to prove the connection.
+Over OAuth or with a live key the same call performs a real generation, and the response includes the exact cost in credits. Over OAuth it spends the account's credits and works only while the account has an active subscription on clipia.ai. A live key works without a subscription too: it then spends the API balance, topped up at https://clipia.ai/en/developer/billing. Ask the user before running one; `list_models` above is enough to prove the connection.
 
 ## 6. Available tools (for reference)
 
