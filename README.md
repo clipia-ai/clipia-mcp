@@ -262,7 +262,7 @@ Parameters and limits of every tool: [MCP tools](https://clipia.ai/en/docs/mcp/t
 
 **Parameters the model does not know.** `generate_image`, `generate_video`, `generate_audio` and `generate_music` reject a call before the generation starts when `input` or a top-level argument carries a misspelled name, or a parameter the chosen model is known not to apply (for example `seed` on a model that does not declare it). The `invalid_request` error names the rejected parameters and lists the ones the model declares — check them with `get_model` and retry. Nothing is generated or reserved for a rejected call.
 
-**Spending limit and price first.** With an API key and in the approved claude.ai app, the paid tools `generate_image`, `generate_video`, `generate_audio`, `generate_music`, `compose_video`, `create_avatar` and `avatar_generate` accept `max_credits` — the call is refused with `cost_exceeds_limit` when the price is higher — and `dry_run: true`, which returns the estimated cost in credits and starts nothing. Details: [MCP tools](https://clipia.ai/en/docs/mcp/tools#max-credits).
+**Spending limit and price first.** With an API key and in the approved claude.ai app, the tools `generate_image`, `generate_video`, `generate_audio`, `generate_music`, `compose_video`, `create_avatar` and `avatar_generate` accept `max_credits` — the call is refused with `cost_exceeds_limit` when the price is higher — and `dry_run: true`, which returns the estimated cost in credits and starts nothing. Details: [MCP tools](https://clipia.ai/en/docs/mcp/tools#max-credits).
 
 **Limits.** 120 requests per minute per API key and 600 across all of the account's keys; an OAuth connection gets 60 requests per minute. Above that the server returns `429` with a `Retry-After` header.
 
