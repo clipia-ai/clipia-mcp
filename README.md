@@ -252,7 +252,7 @@ Parameters and limits of every tool: [MCP tools](https://clipia.ai/en/docs/mcp/t
 
 | Tool                        | Default model                                                       |
 | --------------------------- | ------------------------------------------------------------------- |
-| `generate_image`            | `nano-banana-2`                                                     |
+| `generate_image`            | `nano-banana-3`                                                     |
 | `generate_video`            | `seedance-2-fast-t2v`, or `seedance-2-fast-i2v` when `image_url` is set |
 | `generate_audio`            | `eleven-v4-turbo`                                                   |
 | `generate_music`            | `suno-v6`                                                           |
