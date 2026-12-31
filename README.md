@@ -203,12 +203,15 @@ Cline reads `mcpServers` from its `cline_mcp_settings.json` (MCP Servers → Con
 {
   "mcpServers": {
     "clipia": {
+      "type": "streamableHttp",
       "url": "https://mcp.clipia.ai/mcp",
       "headers": { "Authorization": "Bearer <CLIPIA_API_KEY>" }
     }
   }
 }
 ```
+
+Keep `"type": "streamableHttp"`: without it Cline connects with the legacy SSE transport.
 
 Cline can also install this server itself — see [`llms-install.md`](./llms-install.md).
 
